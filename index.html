@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Daily Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121212;
+    --card: #1c1c1c;
+    --card-hi: #242424;
+    --text: #f2f2f2;
+    --muted: #8a8a8a;
+    --faint: #4a4a4a;
+    --yellow: #ffdf1b;
+    --serif: "Newsreader", Georgia, serif;
+    --sans: "Inter", -apple-system, system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; position: relative; }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; margin-top: 24px; }
+  .hero-img {
+    width: 100%; aspect-ratio: 820 / 270; border-radius: 2px; overflow: hidden;
+    background: #2a2118 center / cover no-repeat;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero h1 {
+    margin: 0; font-family: var(--serif); font-weight: 500; color: var(--yellow);
+    text-align: center; line-height: .92; letter-spacing: -.01em;
+    font-size: clamp(44px, 10vw, 92px);
+    text-shadow: 0 2px 24px rgba(0,0,0,.35);
+  }
+  .hero h1 .the { display: block; font-style: italic; font-size: .55em; }
+  .side {
+    position: absolute; top: 0; font-family: var(--serif); font-style: italic;
+    font-size: 40px; letter-spacing: .02em; color: #fff; white-space: nowrap;
+    writing-mode: vertical-rl;
+  }
+  .side.left { right: calc(100% + 28px); transform: rotate(180deg); }
+  .side.right { left: calc(100% + 28px); }
+  .mobile-date { display: none; font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 15px; margin-bottom: 8px; justify-content: space-between; }
+  .credit { font-size: 11px; color: var(--faint); margin-top: 6px; }
+  .intro { font-family: var(--serif); font-style: italic; color: #b5b5b5; font-size: 16px; line-height: 1.45; max-width: 480px; margin: 10px 0 0; }
+
+  /* ---------- Sections ---------- */
+  section { display: grid; grid-template-columns: 300px 1fr; gap: 24px; margin-top: 64px; }
+  section h2, .reading-banner h2 {
+    margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: 23px; line-height: 1.2; color: #e6e6e6;
+  }
+  .item-title { font-weight: 500; font-size: 15.5px; color: var(--text); margin: 0; line-height: 1.4; }
+  .item-body { color: var(--muted); margin: 6px 0 0; }
+  .tag { font-family: var(--serif); font-style: italic; color: var(--faint); font-weight: 400; margin-left: 6px; }
+
+  /* Focus card */
+  section.focus { background: var(--card); border-radius: 12px; padding: 28px 24px 28px; margin-top: 40px; }
+  section.focus > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+
+  /* Starburst sticker */
+  .sticker {
+    --size: 92px; width: var(--size); height: var(--size); flex: none;
+    display: grid; place-items: center; border: 0; padding: 0; cursor: pointer;
+    background: var(--yellow); color: #151515;
+    clip-path: var(--burst);
+    font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.05;
+    transform: rotate(-10deg); transition: transform .25s ease;
+  }
+  .sticker:hover { transform: rotate(-4deg) scale(1.06); }
+  .sticker:active { transform: rotate(-4deg) scale(.96); }
+  .sticker span { display: block; text-align: center; }
+  .sticker.small { --size: 86px; font-size: 14px; }
+  a.sticker { text-decoration: none; }
+
+  /* ---------- Lock screen ---------- */
+  .lock { min-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  .lock-burst { width: 54px; height: 54px; background: var(--yellow); clip-path: var(--burst); transform: rotate(-10deg); }
+  .lock h1 { margin: 0 0 8px; font-family: var(--serif); font-weight: 500; color: var(--yellow); font-size: 56px; line-height: .95; }
+  .lock h1 .the { display: block; font-style: italic; font-size: .5em; }
+  .lock input {
+    width: min(300px, 100%); padding: 13px 16px; border-radius: 10px; border: 1px solid #333;
+    background: #1c1c1c; color: var(--text); font: 16px var(--sans); text-align: center; outline: none;
+  }
+  .lock input:focus { border-color: #6b5f1f; }
+  .lock button {
+    padding: 11px 26px; border: 0; border-radius: 999px; background: var(--yellow); color: #151515;
+    font: italic 18px var(--serif); cursor: pointer;
+  }
+  .lock-msg { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* ---------- Reading banner ---------- */
+  a.reading-banner {
+    display: grid; grid-template-columns: 300px 1fr auto; gap: 24px; align-items: center;
+    margin-top: 40px; padding: 22px 24px; border-radius: 12px; text-decoration: none; color: inherit;
+    border: 1px solid #2c2a1f; background: linear-gradient(100deg, #1d1b12 0%, #171717 70%);
+    transition: border-color .2s, transform .2s;
+  }
+  a.reading-banner:hover { border-color: #5c5320; }
+  a.reading-banner:hover .sticker { transform: rotate(-4deg) scale(1.06); }
+  .reading-banner h2 { margin: 0; }
+  .reading-banner .feast { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11.5px; color: #8a8150; line-height: 1.4; }
+  .reading-banner .hook { margin: 0; font-family: var(--serif); font-size: 20px; line-height: 1.3; color: #ece6c4; }
+  .reading-banner .cites { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+  .reading-banner .sticker { --size: 78px; font-size: 15px; }
+
+  /* ---------- Reading page ---------- */
+  .passage .cite { font-weight: 500; font-size: 15.5px; margin: 0; }
+  .passage .dra { font-family: var(--mono); font-size: 11.5px; color: var(--faint); margin: 2px 0 14px; }
+  .passage .text { font-family: var(--serif); font-size: 19px; line-height: 1.65; color: #d6d6d6; margin: 0; }
+  .passage .text sup { font-family: var(--mono); font-size: 10px; color: #b3a245; margin: 0 3px 0 2px; vertical-align: 6px; }
+  .usccb-row { display: flex; align-items: center; gap: 22px; }
+  .usccb-row p { margin: 0; color: var(--muted); max-width: 340px; }
+  .fine { margin-top: 70px; font-size: 12px; color: var(--faint); line-height: 1.6; }
+
+  /* ---------- Prep page ---------- */
+  #prep { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; }
+  .back {
+    display: inline-block; margin-top: 22px; color: var(--muted); text-decoration: none;
+    font-family: var(--serif); font-style: italic; font-size: 17px;
+  }
+  .back:hover { color: var(--text); }
+  .strip { width: 100%; aspect-ratio: 820 / 110; margin-top: 16px; border-radius: 2px; background: #2a2118 center 40% / cover no-repeat; }
+  .prep-head { margin-top: 34px; }
+  .kicker { font-family: var(--mono); font-size: 12.5px; color: #7a7a7a; display: flex; gap: 14px; flex-wrap: wrap; }
+  .kicker .live { color: var(--yellow); }
+  .prep-head h1 {
+    margin: 10px 0 0; font-family: var(--serif); font-weight: 500; color: var(--yellow);
+    font-size: clamp(40px, 8vw, 68px); line-height: 1; letter-spacing: -.01em;
+  }
+  .meta { margin-top: 12px; color: #b5b5b5; font-size: 16px; }
+  .meta span + span::before { content: "·"; margin: 0 10px; color: var(--faint); }
+  .rundown { font-family: var(--serif); font-size: 21px; line-height: 1.5; color: #e2e2e2; margin: 0; }
+  .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .points li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: #cfcfcf; }
+  .points li::before { content: ""; width: 12px; height: 12px; margin-top: 6px; background: var(--yellow); clip-path: var(--burst); }
+  .related { display: flex; flex-direction: column; gap: 20px; }
+  .chat-row { display: flex; align-items: center; gap: 22px; }
+  .chat-row p { margin: 0; color: var(--muted); max-width: 300px; }
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 90px; padding-top: 22px; border-top: 1px solid #262626; }
+  .pager a { color: var(--muted); text-decoration: none; font-family: var(--serif); font-style: italic; font-size: 17px; }
+  .pager a:hover { color: var(--text); }
+  .pager a small { display: block; font-family: var(--mono); font-style: normal; font-size: 11.5px; color: var(--faint); }
+  .pager .next { text-align: right; margin-left: auto; }
+
+  /* To-dos */
+  .todos { display: flex; flex-direction: column; gap: 28px; }
+  .todo { display: grid; grid-template-columns: 28px 1fr; gap: 14px; cursor: pointer; }
+  .check {
+    width: 18px; height: 18px; border-radius: 50%; margin-top: 3px;
+    border: 1.5px solid #5a5a5a; display: grid; place-items: center; transition: all .2s;
+  }
+  .check svg { opacity: 0; width: 10px; height: 10px; }
+  .todo.done .check { background: #6b6b6b; border-color: #6b6b6b; }
+  .todo.done .check svg { opacity: 1; }
+  .todo.done .item-title { text-decoration: line-through; color: #6b6b6b; }
+  .todo.done .item-body { color: #4a4a4a; }
+
+  /* Updates */
+  section.updw { grid-template-columns: 1fr; gap: 22px; }
+  .updates { display: flex; flex-direction: column; gap: 30px; }
+  .update { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+  .update .num { font-family: var(--mono); font-size: 12px; color: var(--faint); padding-top: 3px; }
+
+  /* Your day */
+  .day-list { display: flex; flex-direction: column; gap: 2px; }
+  .slot {
+    display: grid; grid-template-columns: 58px 1fr; align-items: baseline;
+    padding: 6px 8px; border-radius: 4px; cursor: pointer; border: 0;
+    background: transparent; color: var(--text); text-align: left; font: inherit;
+  }
+  .slot .t { font-family: var(--mono); font-size: 12.5px; color: #5d5d5d; }
+  .slot .n { font-weight: 500; font-size: 15.5px; }
+  .slot.past .n { color: #6b6b6b; }
+  .slot.on { background: var(--card-hi); }
+  .slot.on .t { color: #9a9a9a; }
+  .day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; grid-column: 1 / -1; }
+  .detail { position: relative; min-height: 180px; padding-right: 110px; }
+  .detail h3 { margin: 0; font-size: 18px; font-weight: 600; }
+  .detail p { margin: 6px 0 0; color: var(--muted); }
+  .detail .sticker { position: absolute; right: 0; top: 34px; }
+  section.dayw { grid-template-columns: 1fr; gap: 14px; }
+
+  /* Footer */
+  footer { margin-top: 110px; text-align: center; font-family: var(--serif); font-size: 22px; line-height: 1.5; color: #4d4d4d; }
+  footer b { color: #8d8d8d; font-weight: 500; }
+  footer i { color: #6d6d6d; }
+  .src { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Source badges */
+  .badge {
+    display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 4px;
+    font: 600 9.5px/1 var(--sans); color: #fff; vertical-align: -3px; margin-left: 6px;
+  }
+  .badge.gmail { background: #ea4335; }
+  .badge.gcal { background: #1a73e8; }
+  .badge.outlook { background: #0f6cbd; }
+  .badge.canvas { background: #e4402b; }
+  .badge.teams { background: #5b5fc7; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 30px);
+    width: min(280px, calc(100% - 32px)); background: #222; border-radius: 12px;
+    padding: 26px 20px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    opacity: 0; pointer-events: none; transition: all .35s cubic-bezier(.2,.9,.3,1.2); z-index: 10;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast .burst { width: 36px; height: 36px; margin: 0 auto 10px; background: var(--yellow); clip-path: var(--burst); display: grid; place-items: center; }
+  .toast h4 { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 21px; line-height: 1.2; }
+  .toast p { margin: 6px 0 0; color: #bbb; font-size: 14px; }
+  .toast .x { position: absolute; top: 8px; right: 12px; background: none; border: 0; color: #888; font-size: 18px; cursor: pointer; }
+  .copied { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); background: #2a2a2a; color: #ddd; padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .25s; z-index: 11; }
+  .copied.show { opacity: 1; }
+
+  /* Wide screens: vertical date + time in the margins */
+  @media (max-width: 1080px) {
+    .side { display: none; }
+    .mobile-date { display: flex; }
+  }
+  /* Phone */
+  @media (max-width: 720px) {
+    section { grid-template-columns: 1fr; gap: 18px; margin-top: 52px; }
+    section.focus { padding: 22px 18px; }
+    section.focus > div:first-child { flex-direction: row; align-items: center; }
+    .update { grid-template-columns: 28px 1fr; gap: 10px; }
+    .day { grid-template-columns: 1fr; }
+    .detail { min-height: 0; padding: 4px 8px 0; }
+    .detail .sticker { position: static; margin-top: 18px; }
+    .hero-img { aspect-ratio: 4 / 3; }
+    .strip { aspect-ratio: 820 / 200; }
+    a.reading-banner { grid-template-columns: 1fr auto; gap: 14px 16px; padding: 20px 18px; }
+    a.reading-banner > div:nth-child(2) { grid-column: 1; }
+    a.reading-banner .sticker { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .passage .text { font-size: 18px; }
+    .rundown { font-size: 19px; }
+    footer { font-size: 18px; margin-top: 80px; }
+  }
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+<div id="prep" hidden></div>
+<div class="toast" id="toast" role="status">
+  <button class="x" aria-label="Close" onclick="hideToast()">×</button>
+  <div class="burst"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="#151515" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h4>You completed<br>all your to-dos!</h4>
+  <p>Nice work. The day is yours.</p>
+</div>
+<div class="copied" id="copied">Prompt copied. Paste it into Claude.</div>
+
+<script>
+// 20-point starburst outline, shared by stickers and the toast badge
+(function () {
+  const pts = [], n = 20;
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? 41 : 50, a = (Math.PI * i) / n - Math.PI / 2;
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(1)}% ${(50 + r * Math.sin(a)).toFixed(1)}%`);
+  }
+  document.documentElement.style.setProperty('--burst', `polygon(${pts.join(',')})`);
+})();
+
+const SOURCES = {
+  gmail: ['Gmail', 'M'], gcal: ['Google Calendar', '31'], outlook: ['Outlook', 'O'],
+  canvas: ['Canvas', 'C'], teams: ['Teams', 'T'],
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const badge = k => SOURCES[k] ? `<span class="badge ${k}" title="${SOURCES[k][0]}">${SOURCES[k][1]}</span>` : '';
+const sticker = (label, prompt, cls = '') =>
+  `<button class="sticker ${cls}" data-prompt="${esc(prompt)}"><span>${label} &rarr;</span></button>`;
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+function render(b) {
+  const d = new Date(b.date + 'T12:00:00');
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long' });
+  const sideDate = `${String(d.getDate()).padStart(2, '0')} ${d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()} ${d.getFullYear()}`;
+  document.title = `The ${weekday} Brief`;
+  const img = b.art.file || 'hero.jpg';
+  const doneKey = `done:${b.date}`;
+  const done = new Set(store.get(doneKey) || []);
+
+  document.getElementById('app').innerHTML = `
+    <header class="hero">
+      <div class="mobile-date"><span>${esc(sideDate)}</span><span class="clock"></span></div>
+      <div class="side left">${esc(sideDate)}</div>
+      <div class="side right clock"></div>
+      <div class="hero-img" style="background-image:url('${img}')">
+        <h1><span class="the">The</span>${esc(weekday)} Brief</h1>
+      </div>
+      <div class="credit">${esc(b.art.artist)}, <i>${esc(b.art.title)}</i>, ${esc(b.art.date)}. Art Institute of Chicago.</div>
+      <p class="intro">${esc(b.intro)}</p>
+    </header>
+
+    ${b.reading ? `
+    <a class="reading-banner" href="#/reading">
+      <div><h2>Today&rsquo;s reading</h2><span class="feast">${esc(b.reading.day)}</span></div>
+      <div>
+        <p class="hook">${esc(b.reading.hook || '')}</p>
+        <p class="cites">${b.reading.readings.map(r => esc(r.cite)).join(' &middot; ')}</p>
+      </div>
+      <span class="sticker"><span>Read &rarr;</span></span>
+    </a>` : ''}
+
+    ${b.focus ? `
+    <section class="focus">
+      <div><h2>Push your work forward</h2>${sticker("Let&rsquo;s<br>do it", b.focus.prompt)}</div>
+      <div>
+        <p class="item-title">${esc(b.focus.title)}${badge(b.focus.source)}</p>
+        <p class="item-body">${esc(b.focus.body)}</p>
+      </div>
+    </section>` : ''}
+
+    ${b.todos?.length ? `
+    <section>
+      <h2>Top to-dos</h2>
+      <div class="todos">
+        ${b.todos.map(t => `
+          <div class="todo ${done.has(t.id) ? 'done' : ''}" data-id="${esc(t.id)}" role="checkbox" aria-checked="${done.has(t.id)}" tabindex="0">
+            <span class="check"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div><p class="item-title">${esc(t.title)}${badge(t.source)}</p><p class="item-body">${esc(t.body)}</p></div>
+          </div>`).join('')}
+      </div>
+    </section>` : ''}
+
+    ${b.updates?.length ? `
+    <section class="updw">
+      <h2>New updates</h2>
+      <div class="updates">
+        ${b.updates.map((u, i) => `
+          <div class="update">
+            <span class="num">${String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <p class="item-title">${esc(u.title)}${u.tag ? `<span class="tag">${esc(u.tag)}</span>` : ''}</p>
+              <p class="item-body">${esc(u.body)}${badge(u.source)}</p>
+            </div>
+          </div>`).join('')}
+      </div>
+    </section>` : ''}
+
+    ${b.day?.length ? `
+    <section class="dayw">
+      <h2>Your day</h2>
+      <div class="day">
+        <div class="day-list">
+          ${b.day.map((e, i) => `<button class="slot" data-i="${i}"><span class="t">${esc(e.start)}</span><span class="n">${esc(e.title)}</span></button>`).join('')}
+        </div>
+        <div class="detail" id="detail"></div>
+      </div>
+    </section>` : ''}
+
+    <footer>
+      Made for you by <b>Claude</b> from about ${esc(b.item_count)} items in <i>your</i>
+      ${(b.sources || []).map(k => `<span class="src"><b>${esc(SOURCES[k]?.[0] || k)}</b></span>`).join(', ')}.
+    </footer>`;
+
+  // Clock
+  const tick = () => {
+    const t = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    document.querySelectorAll('.clock').forEach(el => el.textContent = t);
+  };
+  tick(); setInterval(tick, 15000);
+
+  // To-dos
+  document.querySelectorAll('.todo').forEach(el => {
+    const toggle = () => {
+      const id = el.dataset.id;
+      done.has(id) ? done.delete(id) : done.add(id);
+      el.classList.toggle('done', done.has(id));
+      el.setAttribute('aria-checked', done.has(id));
+      store.set(doneKey, [...done]);
+      if (done.size === b.todos.length && done.has(id)) showToast(); else hideToast();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  });
+
+  // Your day: pick the current or next event by default
+  const slots = [...document.querySelectorAll('.slot')];
+  const toMin = s => { const m = /(\d+):(\d+)\s*([ap])/i.exec(s); if (!m) return 0; let h = +m[1] % 12; if (m[3].toLowerCase() === 'p') h += 12; return h * 60 + +m[2]; };
+  const isToday = new Date().toDateString() === d.toDateString();
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  let selected = 0;
+  const show = i => {
+    const e = b.day[i];
+    slots.forEach((s, j) => s.classList.toggle('on', j === i));
+    document.getElementById('detail').innerHTML = `
+      <h3>${esc(e.title)} &mdash; ${esc(e.range)}</h3>
+      ${e.where ? `<p>${esc(e.where)}</p>` : ''}
+      ${e.notes ? `<p>${esc(e.notes)}</p>` : ''}
+      <a class="sticker small" href="#/prep/${i}"><span>Prep me &rarr;</span></a>`;
+  };
+  if (slots.length) {
+    let pick = 0;
+    if (isToday) {
+      b.day.forEach((e, i) => { const end = toMin(e.range.split('–')[1] || e.start); if (end <= nowMin) slots[i].classList.add('past'); });
+      const next = b.day.findIndex(e => toMin(e.range.split('–')[1] || e.start) > nowMin);
+      pick = next === -1 ? b.day.length - 1 : next;
+    }
+    // Click picks an event; hovering previews one; leaving the list goes back to the picked one
+    slots.forEach((s, i) => {
+      s.addEventListener('click', () => { selected = i; show(i); });
+      s.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') show(i); });
+    });
+    document.querySelector('.day-list').addEventListener('pointerleave', ev => {
+      if (ev.pointerType === 'mouse') show(selected);
+    });
+    selected = pick;
+    show(pick);
+  }
+
+  // Sub-pages: #/prep/<index> and #/reading
+  const route = () => {
+    const m = /^#\/prep\/(\d+)$/.exec(location.hash);
+    const isReading = location.hash === '#/reading' && b.reading;
+    const app = document.getElementById('app'), prep = document.getElementById('prep');
+    if ((m && b.day[+m[1]]) || isReading) {
+      if (!app.hidden) mainScroll = scrollY;
+      isReading ? renderReading(b) : renderPrep(b, +m[1]);
+      app.hidden = true; prep.hidden = false;
+      scrollTo(0, 0);
+    } else {
+      prep.hidden = true; app.hidden = false;
+      document.title = `The ${weekday} Brief`;
+      scrollTo(0, mainScroll);
+    }
+  };
+  let mainScroll = 0;
+  addEventListener('hashchange', route);
+  route();
+}
+
+function renderReading(b) {
+  const r = b.reading;
+  const d = new Date(b.date + 'T12:00:00');
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long' });
+  document.title = `Today's Reading · ${r.day}`;
+  const text = vs => {
+    let lastC = null;
+    return vs.map(v => {
+      const num = lastC !== null && v.c !== lastC ? `${v.c}:${v.v}` : v.v;
+      lastC = v.c;
+      return `<sup>${num}</sup>${esc(v.text)}`;
+    }).join(' ');
+  };
+  document.getElementById('prep').innerHTML = `
+    <a class="back" href="#">&larr; The ${esc(weekday)} Brief</a>
+    <div class="strip" style="background-image:url('${b.art.file || 'hero.jpg'}')"></div>
+
+    <header class="prep-head">
+      <div class="kicker"><span>${esc(d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}</span></div>
+      <h1>Today&rsquo;s Reading</h1>
+      <div class="meta"><span>${esc(r.day)}</span></div>
+    </header>
+
+    ${r.readings.map(p => `
+    <section class="passage">
+      <h2>${esc(p.label)}</h2>
+      <div>
+        <p class="cite">${esc(p.cite)}</p>
+        ${p.dra_ref && p.dra_ref !== p.cite ? `<p class="dra">Douay-Rheims: ${esc(p.dra_ref)}</p>` : '<p class="dra"></p>'}
+        ${p.verses?.length
+          ? `<p class="text">${text(p.verses)}</p>`
+          : `<p class="item-body">The text didn&rsquo;t load today. It&rsquo;s on USCCB below.</p>`}
+      </div>
+    </section>`).join('')}
+
+    <section>
+      <h2>Read it on USCCB</h2>
+      <div class="usccb-row">
+        <a class="sticker" href="${esc(r.url)}" target="_blank" rel="noopener"><span>USCCB<br>&rarr;</span></a>
+        <p>Today&rsquo;s readings in the New American Bible, the translation used at Mass in the U.S.</p>
+      </div>
+    </section>
+
+    <p class="fine">Readings chosen by the USCCB daily lectionary. Text from the Douay-Rheims Bible (1899 American Edition), which is in the public domain. Its Psalm numbers run one behind the lectionary&rsquo;s for most Psalms, so the full Psalm is shown.</p>`;
+}
+
+function renderPrep(b, i) {
+  const e = b.day[i], p = e.prep || {};
+  const d = new Date(b.date + 'T12:00:00');
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long' });
+  const prev = b.day[i - 1], next = b.day[i + 1];
+  const prompt = e.prompt || `Help me prep for ${e.title} today.`;
+  document.title = `${e.title} · Prep`;
+
+  document.getElementById('prep').innerHTML = `
+    <a class="back" href="#">&larr; The ${esc(weekday)} Brief</a>
+    <div class="strip" style="background-image:url('${b.art.file || 'hero.jpg'}')"></div>
+
+    <header class="prep-head">
+      <div class="kicker"><span>${esc(e.start)}</span><span class="countdown"></span></div>
+      <h1>${esc(e.title)}</h1>
+      <div class="meta"><span>${esc(e.range)}</span>${e.where ? `<span>${esc(e.where)}</span>` : ''}</div>
+    </header>
+
+    ${p.summary || e.notes ? `
+    <section>
+      <h2>The rundown</h2>
+      <p class="rundown">${esc(p.summary || e.notes)}</p>
+    </section>` : ''}
+
+    ${p.points?.length ? `
+    <section>
+      <h2>Before you go</h2>
+      <ul class="points">${p.points.map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ul>
+    </section>` : ''}
+
+    ${p.related?.length ? `
+    <section>
+      <h2>Related</h2>
+      <div class="related">
+        ${p.related.map(r => `
+          <div><p class="item-title">${esc(r.title)}${badge(r.source)}</p><p class="item-body">${esc(r.note)}</p></div>`).join('')}
+      </div>
+    </section>` : ''}
+
+    <section>
+      <h2>Need more?</h2>
+      <div class="chat-row">
+        ${sticker('Open a<br>chat', prompt)}
+        <p>Copies a prompt about this event and opens Claude in a new tab.</p>
+      </div>
+    </section>
+
+    <nav class="pager">
+      ${prev ? `<a href="#/prep/${i - 1}"><small>&larr; ${esc(prev.start)}</small>${esc(prev.title)}</a>` : ''}
+      ${next ? `<a class="next" href="#/prep/${i + 1}"><small>${esc(next.start)} &rarr;</small>${esc(next.title)}</a>` : ''}
+    </nav>`;
+
+  // "Starts in 40 min" / "Happening now" / "Ended" (only on the brief's own day)
+  const el = document.querySelector('#prep .countdown');
+  const toMin = s => { const m = /(\d+):(\d+)\s*([AaPp])/.exec(s || ''); if (!m) return null; let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return h * 60 + +m[2]; };
+  const [a, z] = e.range.split('–').map(toMin);
+  const tick = () => {
+    if (new Date().toDateString() !== d.toDateString() || a == null) { el.textContent = ''; return; }
+    const now = new Date().getHours() * 60 + new Date().getMinutes();
+    const fmt = m => m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
+    el.className = 'countdown' + (now >= a && now < (z ?? a) ? ' live' : '');
+    el.textContent = now < a ? `Starts in ${fmt(a - now)}` : now < (z ?? a) ? 'Happening now' : 'Ended';
+  };
+  tick(); clearInterval(window.__cd); window.__cd = setInterval(tick, 30000);
+}
+
+// Prompt stickers ("Let's do it", "Open a chat"): copy the prompt and open Claude
+document.addEventListener('click', async ev => {
+  const btn = ev.target.closest('button.sticker[data-prompt]');
+  if (!btn) return;
+  try { await navigator.clipboard.writeText(btn.dataset.prompt); flash(); } catch {}
+  window.open('https://claude.ai/new', '_blank', 'noopener');
+});
+
+function showToast() { document.getElementById('toast').classList.add('show'); }
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
+function flash() { const c = document.getElementById('copied'); c.classList.add('show'); setTimeout(() => c.classList.remove('show'), 2200); }
+
+// ---------- Loading: brief.enc (password-locked, on the site) or brief.json (local dev) ----------
+const PW_KEY = 'brief-password';
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function decrypt(box, password) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64d(box.salt), iterations: box.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function showLock(box, wrong) {
+  document.getElementById('app').innerHTML = `
+    <form class="lock" id="lock">
+      <div class="lock-burst"></div>
+      <h1><span class="the">The</span>Brief</h1>
+      <input type="password" id="pw" placeholder="Password" autocomplete="current-password" autofocus>
+      <button type="submit">Unlock &rarr;</button>
+      <p class="lock-msg">${wrong ? 'That&rsquo;s not it. Try again.' : 'Enter it once; this phone will remember it.'}</p>
+    </form>`;
+  document.getElementById('lock').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = document.getElementById('pw').value.trim();
+    try {
+      const b = await decrypt(box, pw);
+      try { localStorage.setItem(PW_KEY, pw); } catch {}
+      render(b);
+    } catch { showLock(box, true); }
+  });
+}
+
+(async () => {
+  const fail = msg => { document.getElementById('app').innerHTML = `<p style="margin-top:40vh;text-align:center;color:#888">${msg}</p>`; };
+  try {
+    const r = await fetch('brief.enc', { cache: 'no-store' });
+    if (r.ok) {
+      const box = await r.json();
+      let saved = null;
+      try { saved = localStorage.getItem(PW_KEY); } catch {}
+      if (saved) {
+        try { return render(await decrypt(box, saved)); } catch { try { localStorage.removeItem(PW_KEY); } catch {} }
+      }
+      return showLock(box, false);
+    }
+    const j = await fetch('brief.json', { cache: 'no-store' });
+    if (!j.ok) return fail('Couldn&rsquo;t load today&rsquo;s brief.');
+    render(await j.json());
+  } catch (err) { console.error(err); fail('Couldn&rsquo;t load today&rsquo;s brief.'); }
+})();
+</script>
+</body>
+</html>
